@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fluxer 翻译注入</string>
+    <string name="xposed_description">点击任意消息气泡即可翻译该条消息（需在系统设置里开启本模块的无障碍服务）</string>
+    <string name="a11y_label">Fluxer 点按翻译</string>
+    <string name="a11y_desc">用于识别你点按的是哪一条 Fluxer 消息，从而只翻译那一条。不会读取或上传其他内容，翻译仅在你点按时发生。</string>
+    <string name="btn_a11y">开启无障碍服务</string>
+    <string name="a11y_status">无障碍状态：</string>
+
+    <string name="label_target_lang">目标语言</string>
+    <string name="label_engine">翻译接口</string>
+    <string name="label_theme">弹窗主题</string>
+    <string name="label_show_original">保留原文（译文后附原文）</string>
+    <string name="label_translate_own">同时翻译自己发送的消息</string>
+    <string name="label_min_len">最短翻译长度</string>
+    <string name="label_custom_endpoint">自定义翻译接口（可选）</string>
+    <string name="hint_custom_endpoint">留空使用内置接口</string>
+    <string name="btn_save">保存设置</string>
+    <string name="btn_test">测试翻译</string>
+    <string name="saved">已保存，重启 Fluxer 生效</string>
+    <string name="test_hint">在上方输入框填入文字后点“测试翻译”</string>
+
+    <string name="dlg_title">翻译结果</string>
+    <string name="dlg_original">原文</string>
+    <string name="dlg_translation">译文</string>
+    <string name="dlg_close">关闭</string>
+    <string name="dlg_copy">复制译文</string>
+    <string name="dlg_copied">已复制译文</string>
+    <string name="dlg_failed">翻译失败或已是目标语言</string>
+    <string name="dlg_theme_system">跟随系统</string>
+    <string name="dlg_theme_light">白天模式</string>
+    <string name="dlg_theme_dark">黑夜模式</string>
+    <string name="dlg_theme_toast">主题：%1$s</string>
+</resources>

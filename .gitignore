@@ -1,0 +1,33 @@
+# Gradle / Android build outputs
+.gradle/
+build/
+app/build/
+.cxx/
+app/.cxx/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Decompile / reverse-engineering scratch data (may contain third-party APKs, screenshots, dumps)
+.lspd/
+
+# Scratch state files
+state0.txt
+
+# Python caches and local databases (may contain private chat data)
+__pycache__/
+*.pyc
+*.db
+*.sqlite
+*.sqlite3
+
+# Keystores / signing
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db

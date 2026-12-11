@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fluxer-like dark palette (#313338 / #2B2D31 surfaces) -->
+    <color name="dlg_accent">#FF7D85FF</color>
+    <color name="dlg_accent_dark">#FF5865F2</color>
+    <color name="dlg_accent_soft">#FF353A50</color>
+    <color name="dlg_card">#FF2B2D31</color>
+    <color name="dlg_header">#FF313338</color>
+    <color name="dlg_divider">#FF3F4147</color>
+    <color name="dlg_src_bg">#FF313338</color>
+    <color name="dlg_dst_bg">#FF353A50</color>
+    <color name="dlg_title">#FFF2F3F5</color>
+    <color name="dlg_text">#FFDBDEE1</color>
+    <color name="dlg_label">#FF9AA1FF</color>
+    <color name="dlg_secondary">#FF949BA4</color>
+    <color name="dlg_btn_text">#FF9AA1FF</color>
+    <color name="dlg_scrim">#B3000000</color>
+</resources>

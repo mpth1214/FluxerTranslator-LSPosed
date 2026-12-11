@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fluxer-like light palette (Discord blurple accent) -->
+    <color name="dlg_accent">#FF5865F2</color>
+    <color name="dlg_accent_dark">#FF4752C4</color>
+    <color name="dlg_accent_soft">#FFF0F1FF</color>
+    <color name="dlg_card">#FFFFFFFF</color>
+    <color name="dlg_header">#FFF7F8FF</color>
+    <color name="dlg_divider">#FFE6E8F0</color>
+    <color name="dlg_src_bg">#FFF4F5F8</color>
+    <color name="dlg_dst_bg">#FFF0F1FF</color>
+    <color name="dlg_title">#FF2E3338</color>
+    <color name="dlg_text">#FF3C4149</color>
+    <color name="dlg_label">#FF5865F2</color>
+    <color name="dlg_secondary">#FF8A9099</color>
+    <color name="dlg_btn_text">#FF5865F2</color>
+    <color name="dlg_scrim">#99000000</color>
+</resources>
