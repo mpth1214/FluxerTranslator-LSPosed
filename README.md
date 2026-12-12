@@ -22,6 +22,30 @@
 >    下次打开或重启后依然保持。
 > 2. 设置页「弹窗主题」Spinner 同样可选「跟随系统 / 白天模式 / 黑夜模式」。
 
+## 屏幕悬浮开关：随时开关翻译 ✅（本次新增）
+
+开启无障碍服务后，屏幕右上角会出现一个 **「翻译 ON / 翻译 OFF」** 悬浮按钮：
+
+- **点一下**即可在「开启 / 关闭」之间切换，**立即生效**，不用进设置页、不用重启 Fluxer。
+- 按钮**可拖动**，可放到屏幕任意边缘，避免挡住消息。
+- **只在 Fluxer 里显示**：进入 Fluxer 自动出现，回到桌面/切到其他 App 自动隐藏，不会在桌面或其他应用上挡视线。
+- **关闭时**：点消息气泡不会翻译、不会弹译文框；Fluxer 自带的「翻译」菜单也不再被拦截（恢复原行为）。
+- **开启时**：一切恢复原样，点哪条翻哪条。
+- 开关状态会写入模块设置并持久保存，重启后依然保持；设置页也新增了同名复选框，两处状态同步。
+
+实现要点：
+
+| 位置 | 改动 |
+|---|---|
+| `FloatingSwitch.java`（新增） | 用 `TYPE_ACCESSIBILITY_OVERLAY` 画可拖动按钮，点击切换 `Config.setEnabled()` |
+| `ForegroundWatcher.java`（新增） | hook Fluxer 的 `Activity.onResume/onPause`，广播前后台状态，控制悬浮开关显隐 |
+| `Config.setEnabled(boolean, Context)`（新增） | 即时更新内存值 + 写入 `enabled` 首选项，供注入进程经 `XSharedPreferences` 读取 |
+| `FluxerA11yService` | 仅在 Fluxer 前台时显示/隐藏悬浮开关；关闭态跳过翻译；抑制误触；销毁时移除窗口 |
+| `SingleMessageTranslate` | 关闭态不再劫持 Fluxer 内置翻译外链 |
+| `SettingsActivity` | 保存时不再强制写死 `enabled=true`，新增同步复选框 |
+
+> 悬浮开关依赖无障碍服务承载窗口（`TYPE_ACCESSIBILITY_OVERLAY`）。因此需先按下方步骤开启「Fluxer 点按翻译」无障碍服务；仅用长按菜单入口而不开无障碍时，可用设置页的「启用翻译」复选框控制。
+
 ## 为什么不能用普通的 `TextView.setText` hook
 
 Fluxer 是 **Flutter** 应用，聊天列表由 Flutter 引擎用 Skia 直接绘制，文本从不经过

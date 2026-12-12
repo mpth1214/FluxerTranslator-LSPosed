@@ -107,6 +107,8 @@ public final class SingleMessageTranslate {
     /** @return true if we consumed this intent (caller must cancel it). */
     private static boolean intercept(Intent intent) {
         try {
+            // Master switch off -> don't hijack Fluxer's own translate link at all.
+            if (!Config.enabled()) return false;
             if (intent == null) return false;
 
             // url_launcher (or the system resolver) may wrap the real VIEW

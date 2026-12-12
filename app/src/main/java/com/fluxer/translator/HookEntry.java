@@ -70,6 +70,10 @@ public class HookEntry implements IXposedHookZygoteInit, IXposedHookLoadPackage 
         // resolves the exact message under the finger from the node tree.
         SingleTapTranslate.install(lpparam);
 
+        // Foreground/background state: lets the a11y service show the floating
+        // switch only while Fluxer is on screen (not on the home screen).
+        ForegroundWatcher.install(lpparam);
+
         if (!REALTIME_TRANSLATION) {
             XposedBridge.log(TAG + " realtime translation OFF (on-demand only)");
             return;

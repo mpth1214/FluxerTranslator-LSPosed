@@ -48,6 +48,16 @@ public class FluxerA11yService extends AccessibilityService {
     private BroadcastReceiver mTapReceiver;
     private volatile boolean mRegistered = false;
 
+    // On-screen master toggle for the whole translation feature.
+    private FloatingSwitch mSwitch;
+    // A tap that landed on the floating switch can still be dispatched to the
+    // Fluxer Activity underneath; ignore the next tap-broadcast for a moment.
+    private volatile long sLastSwitchTapAt = 0L;
+    // Whether Fluxer is currently in the foreground (drives switch visibility).
+    private volatile boolean mFluxerForeground = false;
+    private volatile long mLastBackgroundAt = 0L;
+    private final Runnable mHideSwitchTask = this::hideSwitch;
+
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
@@ -70,6 +80,54 @@ public class FluxerA11yService extends AccessibilityService {
             Log.w(TAG, "set flags: " + t);
         }
         registerTapReceiver();
+        installFloatingSwitch();
+    }
+
+    /** Show the draggable on/off button over Fluxer. */
+    private void installFloatingSwitch() {
+        try {
+            if (mSwitch == null) {
+                mSwitch = new FloatingSwitch(this);
+                mSwitch.setOnToggleListener(enabled -> {
+                    sLastSwitchTapAt = System.currentTimeMillis();
+                    Log.i(TAG, "translation toggled via floating switch: " + enabled);
+                });
+            }
+            mSwitch.refresh();
+            // Do NOT show unconditionally: the switch must appear only while
+            // Fluxer is in the foreground. The lifecycle hook tells us when.
+            Log.i(TAG, "floating switch installed (hidden until Fluxer foreground)");
+        } catch (Throwable t) {
+            Log.w(TAG, "install floating switch: " + t);
+        }
+    }
+
+    /** Show/hide the floating switch to match Fluxer's foreground state. */
+    private void setFluxerForeground(boolean foreground) {
+        mFluxerForeground = foreground;
+        try {
+            if (mSwitch == null) return;
+            if (foreground) {
+                // Cancel a pending hide (handles quick Activity transitions).
+                MAIN.removeCallbacks(mHideSwitchTask);
+                mSwitch.refresh();
+                mSwitch.show();
+            } else {
+                mLastBackgroundAt = System.currentTimeMillis();
+                // Slight delay avoids flicker between two Fluxer activities.
+                MAIN.removeCallbacks(mHideSwitchTask);
+                MAIN.postDelayed(mHideSwitchTask, 250L);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "setFluxerForeground: " + t);
+        }
+    }
+
+    private void hideSwitch() {
+        try {
+            if (mSwitch != null) mSwitch.hide();
+        } catch (Throwable ignored) {
+        }
     }
 
     @Override
@@ -85,15 +143,22 @@ public class FluxerA11yService extends AccessibilityService {
             mTapReceiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
-                    if (intent == null || !SingleTapTranslate.ACTION_TAP.equals(intent.getAction())) {
+                    if (intent == null) return;
+                    String action = intent.getAction();
+                    if (ForegroundWatcher.ACTION_FOREGROUND.equals(action)) {
+                        boolean foreground = intent.getBooleanExtra(
+                                ForegroundWatcher.EXTRA_FOREGROUND, false);
+                        setFluxerForeground(foreground);
                         return;
                     }
+                    if (!SingleTapTranslate.ACTION_TAP.equals(action)) return;
                     float x = intent.getFloatExtra(SingleTapTranslate.EXTRA_X, -1f);
                     float y = intent.getFloatExtra(SingleTapTranslate.EXTRA_Y, -1f);
                     if (x >= 0 && y >= 0) handleTap(x, y);
                 }
             };
             IntentFilter filter = new IntentFilter(SingleTapTranslate.ACTION_TAP);
+            filter.addAction(ForegroundWatcher.ACTION_FOREGROUND);
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
                 // Xposed hook runs in com.fluxer (a different process/package),
                 // so the broadcast is external -> RECEIVER_EXPORTED.
@@ -112,6 +177,15 @@ public class FluxerA11yService extends AccessibilityService {
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event == null) return;
         if (!TARGET.equals(event.getPackageName())) return;
+        // Fallback: if the service connected while Fluxer was already open,
+        // there is no onResume broadcast to catch. A window-state event from
+        // Fluxer means it is on screen -> make sure the switch is shown.
+        // Ignore stray events arriving right after we went to background.
+        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && !mFluxerForeground
+                && System.currentTimeMillis() - mLastBackgroundAt > 600L) {
+            setFluxerForeground(true);
+        }
         refreshSnapshot();
     }
 
@@ -197,6 +271,16 @@ public class FluxerA11yService extends AccessibilityService {
     }
 
     private void handleTap(final float x, final float y) {
+        // Master switch: when translation is off, tapping a message does nothing.
+        if (!Config.enabled()) {
+            Log.d(TAG, "translation disabled (floating switch off); ignoring tap");
+            return;
+        }
+        // Ignore the tap broadcast produced by touching the floating switch.
+        if (System.currentTimeMillis() - sLastSwitchTapAt < 600L) {
+            Log.d(TAG, "tap suppressed right after switch toggle");
+            return;
+        }
         // Use the snapshot captured on accessibility events BEFORE the tap.
         // Re-reading here would see the profile page that Fluxer opens on tap.
         final String src = findTextAt(x, y);
@@ -231,6 +315,10 @@ public class FluxerA11yService extends AccessibilityService {
     public void onDestroy() {
         try {
             if (mTapReceiver != null) unregisterReceiver(mTapReceiver);
+        } catch (Throwable ignored) {
+        }
+        try {
+            if (mSwitch != null) mSwitch.destroy();
         } catch (Throwable ignored) {
         }
         super.onDestroy();

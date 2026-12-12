@@ -24,6 +24,7 @@ public class SettingsActivity extends Activity {
     private Spinner mSpinnerEngine;
     private Spinner mSpinnerTheme;
     private EditText mEndpoint;
+    private CheckBox mEnabled;
     private CheckBox mShowOriginal;
     private CheckBox mTranslateOwn;
     private EditText mMinLen;
@@ -42,6 +43,7 @@ public class SettingsActivity extends Activity {
         mSpinnerEngine = findViewById(R.id.spinnerEngine);
         mSpinnerTheme = findViewById(R.id.spinnerTheme);
         mEndpoint = findViewById(R.id.editEndpoint);
+        mEnabled = findViewById(R.id.checkEnabled);
         mShowOriginal = findViewById(R.id.checkShowOriginal);
         mTranslateOwn = findViewById(R.id.checkTranslateOwn);
         mMinLen = findViewById(R.id.editMinLen);
@@ -76,6 +78,8 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateA11yStatus();
+        // The floating switch may have changed the master state while we were away.
+        if (mEnabled != null) mEnabled.setChecked(prefBool("enabled", true));
     }
 
     private void updateA11yStatus() {
@@ -113,6 +117,7 @@ public class SettingsActivity extends Activity {
         mSpinnerEngine.setSelection(indexOf(engineValues, engine));
         mSpinnerTheme.setSelection(indexOf(themeValues, theme));
         mEndpoint.setText(pref("custom_endpoint", ""));
+        mEnabled.setChecked(prefBool("enabled", true));
         mShowOriginal.setChecked(prefBool("show_original", true));
         mTranslateOwn.setChecked(prefBool("translate_own", false));
         mMinLen.setText(String.valueOf(prefInt("min_len", 2)));
@@ -135,7 +140,7 @@ public class SettingsActivity extends Activity {
             theme = 0;
         }
         getSharedPreferences(ConfigConstants.PREF_NAME, MODE_PRIVATE).edit()
-                .putBoolean("enabled", true)
+                .putBoolean("enabled", mEnabled.isChecked())
                 .putString("target_lang", langValues[mSpinnerLang.getSelectedItemPosition()])
                 .putString("engine", engineValues[mSpinnerEngine.getSelectedItemPosition()])
                 .putInt("theme", theme)

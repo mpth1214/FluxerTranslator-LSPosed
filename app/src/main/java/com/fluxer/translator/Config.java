@@ -86,6 +86,29 @@ public final class Config {
     }
 
     public static boolean enabled() { reloadIfNeeded(); return sEnabled; }
+
+    /**
+     * Toggle the whole translation feature on/off from the on-screen switch.
+     *
+     * The in-memory value is updated first so the change is instant in this
+     * process (the accessibility service / module process). We then persist it
+     * so the injected com.fluxer process sees it through XSharedPreferences on
+     * its next reload (<= CACHE_MS), and so the choice survives an app restart.
+     */
+    public static void setEnabled(boolean enabled, Context context) {
+        sEnabled = enabled;
+        // Keep the cached value in sync so a reload within the cache window
+        // cannot revert the just-toggled state.
+        sLastReload = System.currentTimeMillis();
+        if (context == null) return;
+        try {
+            context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                    .edit().putBoolean("enabled", enabled).apply();
+        } catch (Throwable t) {
+            Log.d(TAG, "setEnabled persist failed: " + t.getMessage());
+        }
+    }
+
     public static String targetLang() { reloadIfNeeded(); return sTargetLang; }
     public static String engine() { reloadIfNeeded(); return sEngine; }
     public static String customEndpoint() { reloadIfNeeded(); return sCustomEndpoint; }

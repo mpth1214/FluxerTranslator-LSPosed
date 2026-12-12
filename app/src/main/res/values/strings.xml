@@ -7,6 +7,7 @@
     <string name="btn_a11y">开启无障碍服务</string>
     <string name="a11y_status">无障碍状态：</string>
 
+    <string name="label_enabled">启用翻译（等同于屏幕悬浮开关）</string>
     <string name="label_target_lang">目标语言</string>
     <string name="label_engine">翻译接口</string>
     <string name="label_theme">弹窗主题</string>
@@ -31,4 +32,12 @@
     <string name="dlg_theme_light">白天模式</string>
     <string name="dlg_theme_dark">黑夜模式</string>
     <string name="dlg_theme_toast">主题：%1$s</string>
+
+    <!-- On-screen floating translation toggle -->
+    <string name="switch_on">翻译 ON</string>
+    <string name="switch_off">翻译 OFF</string>
+    <string name="switch_desc">翻译开关</string>
+    <string name="switch_toast_on">翻译已开启 ✅</string>
+    <string name="switch_toast_off">翻译已关闭（点消息不再弹出译文）</string>
+    <string name="switch_hint">悬浮开关：开启无障碍后，屏幕右上角会出现「翻译 ON/OFF」按钮，随时点一下即可开关翻译，可拖动到任意位置。关闭时点消息不会翻译。</string>
 </resources>
