@@ -3,7 +3,7 @@ name: Build APK
 on:
   push:
     branches: [ main ]
-  workflow_dispatch:          # 允许在网页上手动点按钮触发
+  workflow_dispatch:
 
 jobs:
   build:
@@ -18,15 +18,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK / NDK / CMake
+      - name: Install Android SDK components
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           sdkmanager --install \
             "platforms;android-35" \
             "build-tools;35.0.0" \
-            "ndk;26.3.11579264" \
+            "ndk;26.1.10909125" \
             "cmake;3.22.1"
 
       - name: Write local.properties
